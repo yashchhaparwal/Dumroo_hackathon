@@ -22,16 +22,18 @@ All drug names became generic. Every record had a known patient. Seven SSNs are 
 
 **Several queries that together reveal one person.** "215 take metformin" and "214 take it and have X" expose one patient. The API remembers each group it has released and refuses a new one that differs from any of them by 1–9 people. Next I would add logins, a query budget and small consistent noise.
 
+**Live demo:** https://mini-clinical-data-platform.vercel.app uses 600 made-up patients, so no hackathon data is online and its counts differ.
+
 **Our own feature: the answer receipt.** Each count shows the patients left after every filter and the cleaning that touched them. The idea is a shop receipt: a total is easier to trust when you can see the lines.
 
 ## Limits
-- Three or more counts can still be combined, for example a total minus two age bands: this singled out 5 patients in my own test. The history also clears on restart.
+- Three or more counts can still be combined, for example a total minus two age bands: this singled out 5 patients in my own test. The history also clears on restart, or with the cookie on the demo site.
 - Anyone holding the dataset file can read its rows, so researchers should get only the API.
 - Impossible-value limits cover HbA1c and glucose only. 83 creatinine results above 30 mg/dL look wrong but are kept.
 - The leak check finds IDs, addresses and full names, not a first name alone.
 
 ## Left out, and why
-Logins (it runs on one computer), "does not have" filters (they make singling people out easier), costs and prescription reasons (not needed, and costs can identify people).
+Logins (the real dataset stays on one computer), "does not have" filters (they make singling people out easier), costs and prescription reasons (not needed, and costs can identify people).
 
 ## AI log (full version in AI_LOG.md)
 **Used for:** Claude Code profiled the data and wrote the code, tests and documents. I chose the direction and asked for changes.

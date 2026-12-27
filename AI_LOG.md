@@ -23,6 +23,7 @@
 | **The web page printed "null"** above the total. | The automated browser checks passed. A screenshot showed it. | Fixed, and screenshots were checked after each later change to the page. |
 | **It called the work finished with no web page.** The brief only asks for an API. | I asked where the UI was. | Built one. |
 | **It left a known privacy gap.** Two allowed counts could be compared to reveal a few people. It explained this in writing, which is all the brief asks. | It listed the gap under limits. | The API now compares each new group with earlier ones. |
+| **A crafted cookie could crash the live demo.** | A test that feeds it rubbish failed before launch. | Unreadable cookies now count as no history. |
 | **The "one-page" design was over 650 words.** | Checked before submission. | Cut, then printed to confirm that it fits on one page. |
 
 ## What I changed or rejected

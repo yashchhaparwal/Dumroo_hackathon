@@ -4,6 +4,8 @@ Turns four raw patient CSVs into one clean, private DuckDB dataset that can only
 
 **Research question:** how many patients aged 18 or over when they started metformin, with type 2 diabetes, had an HbA1c above 5.7% after their first metformin date? **Answer: 66.**
 
+**Live demo:** https://mini-clinical-data-platform.vercel.app. It holds 600 made-up patients, because the hackathon data must not be uploaded, so its counts differ from the 66 above.
+
 Design, limits and a short AI log are on one page in [DESIGN.md](DESIGN.md) (also `DESIGN.pdf`). The full log is in [AI_LOG.md](AI_LOG.md).
 
 ## Setup
@@ -30,6 +32,7 @@ This one command works on any folder with the same layout. It cleans the data, r
 | `python -m clinical verify --data <folder>` | Recounts the answer from the raw files with separate code |
 | `python -m clinical query queries/research_question.json` | Answers any question written as JSON |
 | `python -m clinical serve` | Starts the web page at http://127.0.0.1:8000 (API docs at `/docs`) |
+| `python -m clinical sample --out <folder>` | Writes made-up patients to try the pipeline on |
 | `python -m pytest` | Runs the tests |
 
 ## Asking a new question
@@ -71,6 +74,7 @@ The API refuses groups under 10. It also refuses a group that differs from an ea
 | `clinical/web/` | The built page, served by Python. Do not edit it by hand |
 | `clinical/verify.py` | The independent recount |
 | `clinical/sample.py` | Made-up patients and bad inputs |
+| `app.py`, `clinical/visitor.py` | The public demo site, and how it remembers a visitor's earlier answers |
 
 Each rejected row is in the dataset's `audit_log` table with its file, row number and reason. `counted_as` says whether that number counts data rows, or lines of the file for lines that could not be read.
 
