@@ -1,6 +1,6 @@
 # Voice-over script
 
-Read each part when its caption appears in `demo.mp4`. Total length 2:48.
+Read each part when its caption appears in `demo.mp4`. Total length 2:51.
 
 | Starts | Caption on screen | Say |
 |---|---|---|
@@ -15,4 +15,4 @@ Read each part when its caption appears in `demo.mp4`. Total length 2:48.
 | 1:48 | Data quality: every row is kept or accounted for | The data quality page shows rows in, kept and removed, for anyone who wants to check the cleaning. |
 | 1:57 | Breaking my own pipeline: 13 bad inputs | Next, I broke my own pipeline with thirteen bad inputs, such as the 30th of February, an unknown patient, and a result in the wrong unit. Twelve are rejected with a reason, and one is safely converted. |
 | 2:13 | AI log: what it got wrong, and how it was caught | I used Claude Code to write nearly all the code, and I set the direction. Its biggest mistake was losing every drug name, so the answer came back as refused. An earlier direct count had given 66, which exposed the bug. Now the run stops if a drug name is missing. |
-| 2:35 | Known limits, stated openly | It has limits. Combining three or more counts can still reveal a small group, and there are no logins yet. Both are in my write-up. Thank you for watching. |
+| 2:35 | Known limits, stated openly | It has limits. Combining three or more counts can still reveal a small group, and there are no logins yet, so the real data stays on one computer. The live demo uses made-up patients. Thank you for watching. |
