@@ -81,6 +81,11 @@ def cmd_serve(args):
     uvicorn.run(create_app(args.db), host="127.0.0.1", port=args.port)
 
 
+def cmd_sample(args):
+    sample.write(args.out, sample.population())
+    print(f"Made-up patients written to {args.out}")
+
+
 def cmd_demo(_args):
     """Break the pipeline on purpose, using made-up patients in a temporary folder."""
     failed = 0
@@ -145,6 +150,8 @@ def main():
     serve = command("serve", cmd_serve, "start the web page and API on this computer")
     serve.add_argument("--db", type=Path, default=default_db)
     serve.add_argument("--port", type=int, default=8000)
+    made_up = command("sample", cmd_sample, "write a folder of made-up patients")
+    made_up.add_argument("--out", type=Path, required=True)
     command("demo", cmd_demo, "show how bad inputs are handled")
 
     args = parser.parse_args()

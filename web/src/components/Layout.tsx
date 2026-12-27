@@ -8,9 +8,9 @@ const PAGES: { view: View; title: string; icon: LucideIcon }[] = [
   { view: 'data', title: 'Data quality', icon: DatabaseZap },
 ];
 
-interface Props { view: View; onChange: (view: View) => void; children: ReactNode }
+interface Props { view: View; demo: boolean; onChange: (view: View) => void; children: ReactNode }
 
-export default function Layout({ view, onChange, children }: Props) {
+export default function Layout({ view, demo, onChange, children }: Props) {
   return (
     <div className="min-h-screen lg:pl-62">
       <aside className="flex flex-col bg-side text-slate-300 lg:fixed lg:inset-y-0 lg:left-0 lg:w-62">
@@ -32,7 +32,7 @@ export default function Layout({ view, onChange, children }: Props) {
           ))}
         </nav>
         <p className="mt-auto hidden border-t border-side-line p-5 text-xs leading-relaxed text-slate-400 lg:block">
-          All patients are synthetic. Coherent Data Set, MITRE, CC BY 4.0.
+          {demo ? 'All patients here are made up by the project’s own generator.' : 'All patients are synthetic. Coherent Data Set, MITRE, CC BY 4.0.'}
         </p>
       </aside>
 
@@ -42,6 +42,11 @@ export default function Layout({ view, onChange, children }: Props) {
           <ShieldCheck size={14} aria-hidden /> Counts only, groups under 10 refused
         </span>
       </header>
+      {demo && (
+        <p className="border-b border-line bg-accent-soft px-5 py-3 text-sm lg:px-8">
+          <b>Demo site with 600 made-up patients.</b> Counts here differ from the hackathon dataset, where the research answer is 66.
+        </p>
+      )}
       <main className="mx-auto max-w-7xl p-4 lg:p-8">{children}</main>
     </div>
   );

@@ -1,13 +1,15 @@
 """Each test builds a small folder, runs the real pipeline on it, and checks the result."""
+import base64
 import random
 import re
+import zlib
 from datetime import date, timedelta
 
 import duckdb
 import pytest
 from fastapi.testclient import TestClient
 
-from clinical import pipeline, query, sample, verify
+from clinical import pipeline, query, sample, verify, visitor
 from clinical.__main__ import RESEARCH_QUESTION, ask, load_question
 from clinical.api import create_app
 from clinical.drugs import generic_name
@@ -272,6 +274,36 @@ def test_web_page_and_its_data(build):
     assert "javascript" in client.get(script).headers["content-type"]
     assert client.get("/api/report").json()["files"]["patients"]["kept"] == 20
     assert client.get("/api/concepts", params={"kind": "lab", "search": "HbA1c"}).json()[0]["unit"] == "%"
+
+
+def test_demo_site_shows_every_example(build):
+    """The examples on the page must work on the made-up population that the public site uses."""
+    db, report = build(sample.population())
+    assert report["files"]["patients"]["kept"] == 600
+    assert {reason for _, _, _, reason in sample.bad_inputs()} == {r["reason"] for r in report["removed"]}
+    first_copy, second_copy = create_app(db, demo=True), create_app(db, demo=True)
+    one, two = TestClient(first_copy), TestClient(second_copy)
+    assert one.get("/api/report").json()["demo"] is True
+
+    def ask_on(client, q):
+        return client.post("/api/count", json=q.model_dump()).json()
+    at_or_above = QUESTION.model_copy(deep=True)
+    at_or_above.criteria[1].op = ">="
+    single = query.Query(criteria=[query.Criterion(type="lab", code="4548-4", op=">", value=9.5)])
+    answer = ask_on(one, QUESTION)
+    assert all(isinstance(step["patients_left"], int) for step in answer["receipt"]["filters"])
+    assert ask_on(two, at_or_above)["count"] == answer["count"] + 4  # a different visitor
+    two.cookies = one.cookies  # the same visitor, served by another copy
+    assert ask_on(two, at_or_above)["refused"] and ask_on(two, single)["refused"]
+
+
+def test_visitor_cookie_survives_a_round_trip_and_ignores_rubbish():
+    many = [QUESTION.model_copy(update={"min_age_at_index": n}) for n in range(50)]
+    packed = visitor.pack(many)
+    assert len(packed) < 3500 and visitor.unpack(packed) == many[-visitor.MAX_QUESTIONS:]
+    bomb = base64.urlsafe_b64encode(zlib.compress(b"[" * 10_000_000)).decode()
+    for bad in (None, "", "rubbish", "\u00e9", bomb, base64.urlsafe_b64encode(zlib.compress(b"[1]")).decode()):
+        assert visitor.unpack(bad) == []
 
 
 def test_api(build):

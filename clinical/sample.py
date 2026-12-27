@@ -1,5 +1,7 @@
 """A small made-up data folder, plus deliberately bad rows to break the pipeline with."""
 import csv
+import random
+from datetime import date, timedelta
 from pathlib import Path
 
 COLUMNS = {
@@ -51,6 +53,45 @@ def write(folder: Path, tables: dict[str, list]) -> Path:
             writer.writerow(COLUMNS[name])
             writer.writerows(rows)
     return folder
+
+
+OTHER_DRUGS = ["lisinopril 10 MG Oral Tablet", "Simvastatin 20 MG Oral Tablet", "Amlodipine 5 MG Oral Tablet"]
+OTHER_DIAGNOSES = [("59621000", "Hypertension"), ("15777000", "Prediabetes"), ("162864005", "Obesity")]
+
+
+def population(size=600, seed=2026) -> dict[str, list]:
+    """A varied made-up population for the public demo site, with the bad inputs mixed in."""
+    rng = random.Random(seed)
+
+    def day(first, last):
+        return date(first, 1, 1) + timedelta(days=rng.randrange((last - first) * 365))
+
+    tables = {name: [] for name in COLUMNS}
+    # Patient 1 keeps the default birth date, which the "before birth" bad input relies on.
+    tables["patients"] = [person(1), *(person(n, str(day(1935, 1990))) for n in range(2, size + 1))]
+    for n in range(1, size + 1):
+        for code, name in OTHER_DIAGNOSES:
+            if rng.random() < 0.3:
+                tables["conditions"].append(diagnosis(n, str(day(2009, 2020)), code, name))
+        for name in OTHER_DRUGS:
+            if rng.random() < 0.3:
+                tables["medications"].append(drug(n, f"{day(2009, 2020)}T09:00:00Z", name=name))
+        diabetic = n % 3 == 0
+        started = day(2010, 2015)
+        if diabetic:
+            tables["conditions"].append(diagnosis(n, str(started - timedelta(days=90))))
+            tables["medications"].append(drug(n, f"{started}T09:00:00Z"))
+        for _ in range(3):
+            taken = started + timedelta(days=rng.randrange(-300, 1500))
+            value = rng.uniform(5.9, 8.8) if diabetic and rng.random() < 0.4 else rng.uniform(4.6, 5.6)
+            tables["observations"].append(hba1c(n, f"{value:.1f}", date=f"{taken}T09:00:00Z"))
+        if n in (3, 6, 9, 12):  # exactly on the 5.7 line, for the "comparing two counts" example
+            tables["observations"][-3:] = [hba1c(n, "5.7", date=f"{started + timedelta(days=200)}T09:00:00Z")]
+    tables["observations"].append(hba1c(15, "9.9", date="2016-01-01T09:00:00Z"))  # the one to single out
+    for _, file, row, _ in bad_inputs():
+        # Copies of patient 1's own rows are already covered by the "sent twice" case.
+        tables[file] += [row, row] if row == hba1c(1) else [row]
+    return tables
 
 
 def bad_inputs() -> list[tuple[str, str, list, str]]:

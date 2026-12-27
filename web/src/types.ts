@@ -42,6 +42,8 @@ export type CountResult =
     };
 
 export interface Report {
+  /** True on the public site, which holds made-up patients only. */
+  demo: boolean;
   files: Record<string, { rows_in: number; kept: number; removed: number }>;
   removed: { file: string; reason: string; meaning: string; rows: number }[];
   changed_or_flagged: { file: string; rule: string; rows: number }[];
