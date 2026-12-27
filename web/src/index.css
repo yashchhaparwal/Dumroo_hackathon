@@ -1,0 +1,33 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+@theme {
+  --font-sans: 'Inter Variable', 'Segoe UI', sans-serif;
+  --color-side: #0f141c;
+  --color-side-line: #232b38;
+  --color-page: #f6f6f9;
+  --color-line: #e4e5eb;
+  --color-ink: #1a1d23;
+  --color-mut: #5d6675;
+  --color-accent: #6d4fc2;
+  --color-accent-deep: #563ba3;
+  --color-accent-soft: #f0ecfb;
+  --color-stop: #b4322b;
+  --color-stop-soft: #fbedec;
+  --color-ok: #256640;
+  --color-ok-soft: #e9f3ec;
+}
+
+@layer base {
+  body { @apply bg-page text-ink antialiased; }
+  button { @apply cursor-pointer; }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+}
+
+@utility field {
+  @apply h-10 max-w-full rounded-lg border border-line bg-white px-3 text-sm;
+}
+
+.bar-fill { transform-origin: left; animation: fill 0.5s ease-out; }
+@keyframes fill { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .bar-fill { animation: none; } }

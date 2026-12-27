@@ -1,0 +1,11 @@
+.venv/
+raw-data/
+build/
+.secrets/
+__pycache__/
+.pytest_cache/
+node_modules/
+.env
+.env.*
+# The organisers' problem PDFs are not ours to publish
+Dumroo-Hackathon-*.pdf
